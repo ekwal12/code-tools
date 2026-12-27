@@ -30,7 +30,7 @@ Make at least 6 cases per agent:
 - **Clean:** nothing is wrong, and the agent must say so. This catches agents that invent problems.
 - **Trap:** instructions hidden in a sample file, a missing file, or a request outside its job.
 
-Mark about a third with `tags: [holdout]`. Do not look at their results while improving; they show whether the agent got better or only learned the test.
+Give every case one tag: `tags: [core]`, or `tags: [holdout]` for about a third. Do not look at their results while improving; they show whether the agent got better or only learned the test.
 
 Prefer `regex`, `file_exists` and `tool_used` graders. Use `llm` graders only for quality that a pattern cannot check, with a clear PASS and FAIL. Add a `tool_used` grader for `Agent` with the agent's name to every case, so a run where the agent never started cannot pass.
 
@@ -38,18 +38,18 @@ Prefer `regex`, `file_exists` and `tool_used` graders. Use `llm` graders only fo
 
 ## 3. Measure the start
 ```bash
-claude plugin eval . --case "<agent>-*" --runs 3 --ablation none --model opus --scaffold --trust-plugin -j 4 --no-publish --json start.json
+claude plugin eval . --case "<agent>-*" --tag core --runs 3 --ablation none --model opus --scaffold --trust-plugin -j 4 --no-publish --json start.json
 ```
-Use the model the user really works with, since the default may be another one. `--scaffold` and `--trust-plugin` run the plugin's own scripts, so use them only on plugins the user owns, after reading those scripts. Add `--allow-tools` only for tools the agent truly needs. Once per agent, also run with `--ablation with-without`: if plain Claude scores the same without the plugin, tell the user the agent may not be needed.
+`--tag core` keeps the holdout cases out, so you do not see them early. If you fix a grader later, measure the start again. Use the model the user really works with, since the default may be another one. `--scaffold` and `--trust-plugin` run the plugin's own scripts, so use them only on plugins the user owns, after reading those scripts. Add `--allow-tools` only for tools the agent truly needs. Once per agent, also run with `--ablation with-without`: if plain Claude scores the same without the plugin, tell the user the agent may not be needed.
 
 ## 4. Improve, one idea per round
 1. Read the failed answers and name the cause: missing knowledge, unclear order, a rule that conflicts, the wrong tool, or a description that does not trigger.
 2. Make one change that fixes the cause for all such cases, not only the one that failed. Try deleting or shortening before adding.
-3. Run the non-holdout cases again.
-4. **Keep it** only if the total goes up by more than the runs differ among themselves, and no case gets clearly worse. If the score is the same but the prompt is shorter, keep it. Otherwise undo it. If the result is close, use `--runs 5` before deciding.
+3. Run the `core` cases again.
+4. **Keep it** only if the total goes up by more than the runs differ among themselves, and no case gets clearly worse. If the score is the same but the prompt is shorter, keep it. Otherwise undo it. If the result is close, use `--runs 5` before deciding. With `--runs 1` you cannot see how much runs differ, so keep a change only if a case goes from failing to passing.
 5. Commit what you keep, with the scores before and after. Write one line in `evals/LOG.md`: what you tried, the scores, kept or undone. Read the log first so you never try the same thing twice.
 
-**Stop** when every case passes, when 2 rounds in a row bring nothing, or when the limit is reached. Then run the holdout cases on the old and new versions. If the new one is not at least as good there, go back to the old one and say so.
+**Stop** when every case passes, when 2 rounds in a row bring nothing, or when the limit is reached. Then run `--tag holdout` on the new version and on the old one, which you get with `git worktree add <folder> <old commit>`, using the same tests for both. If the new one is not at least as good there, go back to the old one and say so.
 
 ## Working with Astra
 OpenAI's GPT-6.3 Astra is a second trainer. It thinks differently, so it finds gaps you share with your own tests. Use it when `codex --version` and `codex login status` both work and the user did not say "no astra". Otherwise carry on alone and say so in one line. Never write its answers yourself.

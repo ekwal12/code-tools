@@ -23,7 +23,7 @@ Run these two commands inside [Claude Code](https://code.claude.com/docs):
 | security-checker | Looks for security holes in web and app code |
 | `/code-tools:new-repo` | Creates GitHub repos with your own sign-in, after you say yes |
 | `/code-tools:prompt` | Turns messy text into an expert prompt and starts the right agent |
-| `/code-tools:agent-trainer` | Makes new agents and rebuilds old ones by testing them *(new, still being tested)* |
+| `/code-tools:agent-trainer` | Makes new agents and rebuilds old ones by testing them *(tested on small examples)* |
 
 The three agents do not change your code. test-runner can run commands but is told not to edit your project.
 
