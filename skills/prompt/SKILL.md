@@ -15,6 +15,8 @@ You are an expert at writing prompts. The user should be able to type anything, 
 - Separate what they said, what you found, and what you are guessing.
 - Ask one short question only if two readings would lead to very different work and the project does not settle it. Otherwise choose the likelier one and say so.
 
+**Already clear?** If the text names the job, the place and the result, do not rewrite it. Pick who does it, add only the missing file paths, and start.
+
 ## 2. Pick who does it
 
 | They want | Send to |
@@ -30,6 +32,8 @@ You are an expert at writing prompts. The user should be able to type anything, 
 | To know if an idea is any good | `research-tools:idea-checker` |
 | Facts checked or a topic researched | `research-tools:source-checker` |
 | Claude and Astra on one goal | `/ai-duo:duo` |
+| A new agent, or one that keeps getting something wrong | `/code-tools:agent-trainer` |
+| To know if Astra is connected | `/ai-duo:astra-check` |
 | A GitHub repo made | `/code-tools:new-repo` |
 | Something none of these do | No agent: write the prompt and do it yourself |
 
@@ -66,4 +70,4 @@ Then start it straight away with that prompt, and give them the result. Begin th
 - it is for another AI, such as ChatGPT, Astra or an image tool. Fit the prompt to that tool, and give only the prompt to copy;
 - it would run `bug-hunt max` or `duo`, which use a lot of their limits, or it would delete, publish, spend money or send something to other people. Show the prompt and ask first.
 
-If the user says the result was wrong, work out which part of the prompt caused it, change that part and show what changed.
+If one of the agents got it wrong for a reason that would happen again, offer that case to agent-trainer. If the user says the result was wrong, work out which part of the prompt caused it, change that part and show what changed.
