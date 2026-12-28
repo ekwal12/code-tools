@@ -1,6 +1,6 @@
 {
   "name": "code-tools",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Claude Code agents that find bugs, security holes, failing tests, and code that can be shorter or faster",
   "author": {
     "name": "ekwal12"

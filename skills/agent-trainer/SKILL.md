@@ -50,7 +50,7 @@ Give every case one tag: `tags: [core]`, or `tags: [holdout]` for about a third.
 
 Prefer `regex`, `file_exists` and `tool_used` graders. Use `llm` graders only for quality that a pattern cannot check, with a clear PASS and FAIL. Add a `tool_used` grader for `Agent` with the agent's name to every case, so a run where the agent never started cannot pass.
 
-**Check the tests before trusting them.** Run once and look at the answers, not only the scores. All zeros, or runs that end in seconds, usually mean a broken test, not a bad agent. `--keep-temp` keeps each run's trace. Read a few real answers next to their scores: if a good answer fails, fix the grader, not the agent. Never change a test just to raise a score.
+**Check the tests before trusting them.** Run once and look at the answers, not only the scores. All zeros, or runs that end in seconds, usually mean a broken test, not a bad agent. `--keep-temp` keeps each run's trace. Read each failed grader's `explanation` too: "judge call failed" or a usage limit means the answer was never graded, so run it again before calling it a failure. Read a few real answers next to their scores: if a good answer fails, fix the grader, not the agent. Never change a test just to raise a score.
 
 ## 3. Measure the start
 ```bash
@@ -60,7 +60,7 @@ claude plugin eval . --case "<agent>-*" --tag core --runs 3 --ablation none --mo
 
 ## 4. Improve, one idea per round
 1. Read the failed answers and name the cause: missing knowledge, unclear order, a rule that conflicts, the wrong tool, or a description that does not trigger.
-2. Make one change that fixes the cause for all such cases, not only the one that failed. Try deleting or shortening before adding.
+2. Make one change that fixes the cause for all such cases, not only the one that failed. Try deleting or shortening before adding. If an agent already passes, try a lower `effort` for the same score in less time.
 3. Run the `core` cases again.
 4. **Keep it** only if the total goes up by more than the runs differ among themselves, and no case gets clearly worse. If the score is the same but the prompt is shorter, keep it. Otherwise undo it. If the result is close, use `--runs 5` before deciding. With `--runs 1` you cannot see how much runs differ, so keep a change only if a case goes from failing to passing.
 5. Commit what you keep, with the scores before and after. Write one line in `evals/LOG.md`: what you tried, the scores, kept or undone. Read the log first so you never try the same thing twice.
